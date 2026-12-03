@@ -31,6 +31,48 @@ $ mamba activate bvbrc_go_env
 
 For the list of commands, see the [Go-SDK Command Reference](https://github.com/BV-BRC/BV-BRC-Go-SDK#command-reference).
 
+## Submit a job from a params.json file
+
+The Go-SDK has no `appserv-start-app`, and its `p3-submit-BLAST` only accepts the databases `BV-BRC`, `REFSEQ`, `Plasmids` and `Phages`. The small Go program [go-wrapper/main.go](go-wrapper/main.go) submits a `params.json` to BV-BRC as it is, so other databases such as `bacteria-archaea` work. It is based on the Go-SDK's [Example: Submit a Job](https://github.com/BV-BRC/BV-BRC-Go-SDK#example-submit-a-job).
+
+### Set up Go (once)
+
+Go needs version 1.24 or newer; the SCC's `go` modules are older, so install it into `bvbrc_go_env`. The `conda env config vars` line keeps Go's downloads in your project space instead of your home directory. Replace `<project>` with your SCC project name:
+
+```bash
+$ module load miniconda/25.3.1
+$ mamba activate bvbrc_go_env
+$ mamba install -y -c conda-forge go
+$ conda env config vars set GOPATH=/projectnb/<project>/$USER/go GOCACHE=/projectnb/<project>/$USER/go/cache
+$ mamba deactivate
+$ mamba activate bvbrc_go_env
+$ go version
+```
+
+### Build the program (once)
+
+```bash
+$ mkdir -p /projectnb/<project>/$USER/submit-app
+$ cd /projectnb/<project>/$USER/submit-app
+$ wget https://raw.githubusercontent.com/aramp10/bvbrc-cli-scc/main/go-wrapper/main.go
+$ go mod init submitapp
+$ go get github.com/BV-BRC/BV-BRC-Go-SDK/v2@v2.0.18
+$ go build -o submit-app .
+```
+
+### Submit a job
+
+Log in first with `p3-login` if you have not already. The program prints the task ID:
+
+```bash
+$ module load miniconda/25.3.1
+$ mamba activate bvbrc_go_env
+$ /projectnb/<project>/$USER/submit-app/submit-app params.json
+$ p3-job-status <task_id>
+```
+
+Tested 2026-12-03 with `bacteria-archaea` BLAST jobs of 500 to 10,000 proteins: the outputs were identical to the same jobs submitted with `appserv-start-app` from the `bvbrc/1.048` module.
+
 ## Note: subsystem lookup bug in older versions
 
 In versions 2.0.16 and 2.0.17, `p3-get-feature-subsystems` fails with `400 Bad Request` and `"undefined field patric_id"`. It is fixed in [v2.0.18](https://github.com/BV-BRC/BV-BRC-Go-SDK/releases/tag/v2.0.18). If `p3-ls --version` shows an older version, re-run the [Install](#install) steps.
