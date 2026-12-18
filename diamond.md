@@ -53,3 +53,31 @@ For a description of all options, run `diamond blastp` without arguments, or see
 E-values depend on the database size: on a small reference database, the same `--evalue` cutoff keeps weaker hits than on BV-BRC's full database.
 
 Tested 2026-12-17 with DIAMOND 2.2.9: 500 proteins searched against the 3,702 proteins that BV-BRC's BLAST had hit for them. BLAST found hits for 423 of the 500; DIAMOND's default mode found 393, `--very-sensitive` found 422.
+
+## Add the subsystem to each query protein
+
+DIAMOND's output has no subsystem column: `sseqid` (column 2) is the BV-BRC protein ID of the hit, as in the BLAST output from BV-BRC (see [Look up subsystems for the hits](README.md#look-up-subsystems-for-the-hits)). Here, no BV-BRC lookup is needed. The subsystems of each reference protein are in the `ss-ids/` folder from [subsystem-db.md](subsystem-db.md) (columns: subsystem, protein ID). Run these in the folder with `diamond_out.tsv` and `ss-ids/`.
+
+1. Keep the top hit per query. DIAMOND lists each query's hits from lowest to highest E-value, so the first one is kept:
+
+   ```bash
+   $ awk -F'\t' '!seen[$1]++ {print $1"\t"$2}' diamond_out.tsv > best_hits.tsv
+   ```
+
+2. Add the subsystems of each top hit:
+
+   ```bash
+   $ cat ss-ids/* | sort -u > ss_map.tsv
+   $ (echo -e "query_id\tbest_hit\tsubsystems"; \
+       awk -F'\t' 'NR==FNR {ss[$2] = ss[$2] ? ss[$2]";"$1 : $1; next} {print $1"\t"$2"\t"ss[$2]}' ss_map.tsv best_hits.tsv) \
+       > best_hits_subsystems.tsv
+   ```
+
+`best_hits_subsystems.tsv` has one row per query protein with a hit, so it can be merged with other tables on `query_id` (the protein IDs from `proteins.faa`). Query proteins without a hit are not in the file. A protein in more than one subsystem has all of them in the `subsystems` column, separated by `;`, for example `Aminoglycoside_modifying_enzymes:_N-acetyltransferases;Resistance_to_the_fluoroquinolones_norfloxacin_and_ciprofloxacin`.
+
+Example (tab-separated):
+
+| query_id | best_hit | subsystems |
+|---|---|---|
+| Ga0604837_03090_132_590 | fig\|2715209.3.peg.382 | Antibiotic_anticapsin_-_bacilysin |
+| Ga0604837_04088_33_551 | fig\|1423.3375.peg.921 | Antibiotic_anticapsin_-_bacilysin |
