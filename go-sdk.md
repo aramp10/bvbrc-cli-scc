@@ -42,6 +42,8 @@ $ mamba install -y -c bv-brc bvbrc-cli=2.0.19
 $ p3-ls --version
 ```
 
+`-y` answers yes to the confirmation prompt; `-c bv-brc` installs from BV-BRC's conda channel.
+
 Tested 2026-12-17: updated 2.0.18 to 2.0.19; Go, if installed for the [params.json wrapper](#submit-a-job-from-a-paramsjson-file), stays as it is.
 
 ## Submit a job from a params.json file

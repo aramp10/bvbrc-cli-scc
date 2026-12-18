@@ -47,6 +47,8 @@ $ qsub diamond.qsub
 | `--very-sensitive` | default mode | very sensitive | Finds more of BV-BRC's BLAST hits than the default mode (see Tested) |
 | `--threads` | all cores of the node | `$NSLOTS` | Uses only the cores requested with `-pe omp` |
 
+For a description of all options, run `diamond blastp` without arguments, or see the DIAMOND wiki: [Command line options](https://github.com/bbuchfink/diamond/wiki/3.-Command-line-options).
+
 E-values depend on the database size: on a small reference database, the same `--evalue` cutoff keeps weaker hits than on BV-BRC's full database.
 
 Tested 2026-12-17 with DIAMOND 2.2.9: 500 proteins searched against the 3,702 proteins that BV-BRC's BLAST had hit for them. BLAST found hits for 423 of the 500; DIAMOND's default mode found 393, `--very-sensitive` found 422.

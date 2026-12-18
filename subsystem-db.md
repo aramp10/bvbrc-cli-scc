@@ -51,7 +51,7 @@ Submit it:
 $ qsub build_db.qsub
 ```
 
-Batch jobs stop after 12 hours by default. For a larger set of subsystems, add `#$ -l h_rt=120:00:00` to the `#$` lines.
+The default hard run time limit is 12 hours for BU SCC batch jobs. For a larger set of subsystems, request more time (e.g. 5 days) by adding `#$ -l h_rt=120:00:00` to the `#$` lines.
 
 Notes:
 
