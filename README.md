@@ -4,6 +4,8 @@ Submitting [BV-BRC](https://www.bv-brc.org/) BLAST jobs from the SCC with the `b
 
 Alternative: the BV-BRC Go-SDK, installed with conda. See [go-sdk.md](go-sdk.md).
 
+Reference database from chosen subsystems, searched with DIAMOND on the SCC: see [subsystem-db.md](subsystem-db.md) and [diamond.md](diamond.md).
+
 ## Log in
 
 Requires a free BV-BRC account (https://www.bv-brc.org/register).

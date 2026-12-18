@@ -20,7 +20,7 @@ $ conda install -y -c bv-brc bvbrc-cli
 $ p3-ls --version
 ```
 
-Tested 2026-10-29; this installed version 2.0.18.
+Tested 2026-12-17; this installed version 2.0.19.
 
 In later sessions, only activate the environment:
 
@@ -30,6 +30,19 @@ $ mamba activate bvbrc_go_env
 ```
 
 For the list of commands, see the [Go-SDK Command Reference](https://github.com/BV-BRC/BV-BRC-Go-SDK#command-reference).
+
+## Update to a newer version
+
+If `p3-ls --version` shows an older version (e.g. 2.0.18), update to 2.0.19:
+
+```bash
+$ module load miniconda/25.3.1
+$ mamba activate bvbrc_go_env
+$ mamba install -y -c bv-brc bvbrc-cli=2.0.19
+$ p3-ls --version
+```
+
+Tested 2026-12-17: updated 2.0.18 to 2.0.19; Go, if installed for the [params.json wrapper](#submit-a-job-from-a-paramsjson-file), stays as it is.
 
 ## Submit a job from a params.json file
 
