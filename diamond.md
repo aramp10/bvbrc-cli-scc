@@ -26,7 +26,7 @@ module load miniconda/25.3.1
 mamba activate diamond_env
 
 diamond makedb --in subsystems.fasta -d subsystems --threads $NSLOTS
-diamond blastp -q proteins.faa -d subsystems -o diamond_out.tsv --threads $NSLOTS \
+diamond blastp -q proteins.faa -d subsystems -o diamond_out.tsv --threads $NSLOTS --tmpdir $TMPDIR \
   --very-sensitive --evalue 1e-05 --max-target-seqs 10 \
   --outfmt 6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore qlen slen
 ```
@@ -46,6 +46,7 @@ $ qsub diamond.qsub
 | `--outfmt 6` | 12 columns, `qseqid` to `bitscore` | the 12 columns plus `qlen slen` | Same 14 columns as BV-BRC's `blast_out.txt` |
 | `--very-sensitive` | default mode | very sensitive | Finds more of BV-BRC's BLAST hits than the default mode (see Tested) |
 | `--threads` | all cores of the node | `$NSLOTS` | Uses only the cores requested with `-pe omp` |
+| `--tmpdir` | the output folder | `$TMPDIR` | Temporary files go to the compute node's local disk, which is faster than project space and is deleted when the job ends |
 
 For a description of all options, run `diamond blastp` without arguments, or see the DIAMOND wiki: [Command line options](https://github.com/bbuchfink/diamond/wiki/3.-Command-line-options).
 
