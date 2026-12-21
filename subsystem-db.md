@@ -18,7 +18,38 @@ $ p3-all-subsystems --eq "superclass,Stress Response, Defense, Virulence" | tail
 $ wc -l ss_all.txt
 ```
 
-Copy the names of the subsystems you want, one per line, into `ss.txt`. Start with a few: some subsystems have millions of proteins, and the time to build the database grows with the number of proteins.
+Copy the names of the subsystems you want, one per line, into `ss.txt`. Start with a few: some subsystems have millions of proteins, and the time to build the database grows with the number of proteins. The [counts below](#number-of-proteins-per-subsystem) help with the choice.
+
+## Number of proteins per subsystem
+
+[`subsystem-counts.tsv`](subsystem-counts.tsv) lists the number of unique protein IDs in each of the 120 subsystems in `ss_all.txt`, largest first. Counted 2026-12-17; BV-BRC data change over time, so counts may differ later. 14 subsystems have 0 proteins.
+
+The table was made with this batch job (save as `count_ss.qsub` in the same folder; replace `<project>` with your SCC project name):
+
+```bash
+#!/bin/bash -l
+#$ -P <project>
+#$ -N count_ss
+#$ -j y
+
+module load miniconda/25.3.1
+mamba activate bvbrc_go_env
+export P3_API_URL=https://alpha.bv-brc.org/api
+
+# Protein IDs for each subsystem in ss_all.txt (columns: subsystem, protein ID)
+mkdir -p ss-ids
+for i in `cat ss_all.txt`; do
+  p3-echo $i | p3-get-subsystem-features --attr patric_id | tail -n +2 > ss-ids/$i
+done
+
+# Unique protein IDs per subsystem, largest first
+echo -e "subsystem\tproteins" > subsystem-counts.tsv
+for i in `cat ss_all.txt`; do
+  echo -e "$i\t$(cut -f2 ss-ids/$i | sort -u | wc -l)"
+done | sort -k2,2nr >> subsystem-counts.tsv
+```
+
+In our test, listing the IDs for all 120 subsystems took about 7 hours and 7.6 GB of disk space; counting took about 14 minutes.
 
 ## Build the database as a batch job
 
